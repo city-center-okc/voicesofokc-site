@@ -52,6 +52,11 @@ const cases = [
     expected: 'VOICES of OKC',
   },
   {
+    label: 'treats a guest_name of only spaces as missing',
+    episode: { title: 'A Made-Up Story | Test Guest', guest_name: '  ' },
+    expected: 'Test Guest',
+  },
+  {
     label: 'handles missing title without throwing',
     episode: {},
     expected: 'VOICES of OKC',

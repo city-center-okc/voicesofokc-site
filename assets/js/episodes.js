@@ -106,7 +106,8 @@ const deriveThemes = (episode) => {
 };
 
 const deriveGuest = (episode) => {
-  if (episode.guest_name) return episode.guest_name;
+  const named = String(episode.guest_name || '').trim();
+  if (named) return named;
   const title = episode.title || '';
   const pipeMatch = title.match(/\|\s*([^|]+)$/);
   if (pipeMatch) return pipeMatch[1].trim();

@@ -68,7 +68,8 @@ const needsFill = (value) => /^https:\/\//.test(String(value || '')) && !isYoutu
 // Fallback when the Podbean sync omits guest_name — matches episodes.js:deriveGuest
 // so the home-page kicker and the archive card show the same name.
 const deriveGuest = (episode) => {
-  if (episode && episode.guest_name) return episode.guest_name;
+  const named = String((episode && episode.guest_name) || '').trim();
+  if (named) return named;
   const title = (episode && episode.title) || '';
   const pipeMatch = title.match(/\|\s*([^|]+)$/);
   if (pipeMatch) return pipeMatch[1].trim();

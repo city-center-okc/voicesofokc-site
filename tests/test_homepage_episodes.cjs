@@ -108,6 +108,8 @@ test("Every homepage episode button opens that guest's own page.", () => {
     const heading = words(only(read(`${card.href}index.html`), /<h1[^>]*>([\s\S]*?)<\/h1>/g, `heading on ${card.href}`));
     assert(heading.toUpperCase().endsWith(card.guest.toUpperCase()), `${card.href} is headed "${heading}", not ${card.guest}`);
   }
+  const audioLink = only(page, /id="audioEpisode" href="([^"]*)"/g, 'audio bar link');
+  assert.equal(audioLink, backup().href, 'the audio bar and "Latest episode" must open the same backup page');
 });
 
 test('No guest appears twice among the top card and guest cards.', () => {
