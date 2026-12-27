@@ -5,6 +5,8 @@ Run from the repository root:
 ```sh
 python3 -m unittest discover -s tests -v
 node tests/test_summary_rendering.cjs
+node tests/test_featured_guest_fallback.cjs
+node tests/test_homepage_episodes.cjs
 node --check assets/js/episodes.js
 node --check assets/js/player.js
 git diff --check
@@ -21,6 +23,10 @@ VM with a minimal DOM test double. DOM element creation is forbidden during text
 normalization. Tests cover six hostile summary forms in both consumers, escaped
 archive output, ordinary text, nulls, truncation and retained episode links.
 These are isolated logic tests, not a real-browser or live-deployment test.
+
+`test_homepage_episodes.cjs` checks the hand-set homepage cards against
+`assets/data/episodes.json` and runs all of `player.js` with a made-up latest
+episode. If an episode is retitled, it fails until its homepage card is updated.
 
 Python coverage includes entity decoding, script/style removal, JSON-LD round
 trips with Unicode and backslashes, embedded comment markers in old JSON-LD,
