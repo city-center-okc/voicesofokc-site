@@ -108,10 +108,10 @@ const deriveThemes = (episode) => {
 const deriveGuest = (episode) => {
   if (episode.guest_name) return episode.guest_name;
   const title = episode.title || '';
-  const onMatch = title.match(/:\s*([^:|]+?)\s+on\s+/i);
-  if (onMatch) return onMatch[1].trim();
   const pipeMatch = title.match(/\|\s*([^|]+)$/);
   if (pipeMatch) return pipeMatch[1].trim();
+  const onMatch = title.match(/:\s*([^:|]+?)\s+on\s+/i);
+  if (onMatch) return onMatch[1].trim();
   return 'VOICES of OKC';
 };
 

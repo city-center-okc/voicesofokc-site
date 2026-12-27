@@ -1,6 +1,7 @@
 // Home-page featured-episode kicker must stay populated even when the sync
 // omits guest_name. Lesson: live Janelle Nightingale episode shipped without
-// guest_name and the kicker went blank. Source of truth: assets/js/player.js.
+// guest_name and the kicker went blank. player.js (homepage) and episodes.js
+// (archive) each hold a deriveGuest helper; both must give the same names.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -41,6 +42,11 @@ const cases = [
     expected: 'Mayor David Holt',
   },
   {
+    label: 'the name after the pipe wins over a colon and "on" in the story',
+    episode: { title: 'Burnout: A Nurse on Learning to Rest | Test Guest' },
+    expected: 'Test Guest',
+  },
+  {
     label: 'returns show name when nothing parseable is present',
     episode: { title: 'Episode 42' },
     expected: 'VOICES of OKC',
@@ -56,6 +62,17 @@ for (const { label, episode, expected } of cases) {
   context.episode = episode;
   const actual = vm.runInContext('deriveGuest(episode)', context);
   assert.equal(actual, expected, `deriveGuest: ${label} (got ${JSON.stringify(actual)})`);
+}
+
+// The archive page must name the same guest.
+const archive = fs.readFileSync(path.join(root, 'assets/js/episodes.js'), 'utf8');
+const archiveBoundary = 'async function loadEpisodes()';
+assert(archive.includes(archiveBoundary), 'loadEpisodes boundary must exist in episodes.js');
+const archiveContext = vm.createContext({ document: { getElementById: () => null } });
+vm.runInContext(archive.slice(0, archive.indexOf(archiveBoundary)), archiveContext);
+for (const { label, episode, expected } of cases) {
+  archiveContext.episode = episode;
+  assert.equal(vm.runInContext('deriveGuest(episode)', archiveContext), expected, `episodes.js deriveGuest: ${label}`);
 }
 
 console.log(`featured-guest fallback: ${cases.length} cases passed`);
