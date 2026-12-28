@@ -33,9 +33,10 @@ update script matches videos by title and then keeps the match, so a Short that
 shared her episode's title stuck. An entry in `assets/data/episode-map.json` always
 wins: add one there when an episode gets the wrong video. The test runs the real
 publisher offline, in a temporary folder, on a feed built from the current episodes.
-It accepts YouTube's HD image or the smaller one the publisher saves when its HD check
-fails, but only for the right video. Known limit: it needs more than 50 episodes in the
-data, so it fails if the feed ever drops to 50 or fewer.
+The checks on saved files accept YouTube's HD image or the smaller one the publisher
+saves when its HD check fails, but only for the right video. The two-update test always
+offers HD images and expects them to be used. Known limit: it needs more than 50 episodes
+in the data, so it fails if the feed ever drops to 50 or fewer.
 
 Python coverage includes entity decoding, script/style removal, JSON-LD round
 trips with Unicode and backslashes, embedded comment markers in old JSON-LD,
