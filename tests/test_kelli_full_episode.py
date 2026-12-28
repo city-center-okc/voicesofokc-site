@@ -35,12 +35,23 @@ def videos(root):
     return {e['podbean_url']: tuple(e.get(f) for f in VIDEO_FIELDS) for e in load(Path(root, DATA))['episodes']}
 
 
+def image(video, size='maxresdefault'):
+    return f'https://i.ytimg.com/vi/{video}/{size}.jpg'
+
+
+def saved_small(video):
+    """True if this video's own episode has its smaller image, which the publisher saves when the HD check fails."""
+    return any(e['youtube_url'].endswith('=' + video) and e.get('thumbnail_url') == image(video, 'hqdefault')
+               for e in load(ROOT / DATA)['episodes'])
+
+
 def fake_image_check(request, timeout=None):
-    """Stands in for YouTube's image server only: every video has an HD image."""
+    """Stands in for YouTube's image server only: a video has an HD image unless the site saved its smaller one."""
     url = getattr(request, 'full_url', request)
-    if not re.fullmatch(r'https://i\.ytimg\.com/vi/[\w-]+/maxresdefault\.jpg', url):
+    match = re.fullmatch(r'https://i\.ytimg\.com/vi/([\w-]+)/maxresdefault\.jpg', url)
+    if not match:
         raise AssertionError('Network forbidden: ' + url)
-    return contextlib.nullcontext(types.SimpleNamespace(status=200))
+    return contextlib.nullcontext(types.SimpleNamespace(status=404 if saved_small(match[1]) else 200))
 
 
 @contextlib.contextmanager
@@ -53,7 +64,7 @@ def site_copy():
             shutil.copy(ROOT / name, Path(tmp, name))
         saved = load(Path(tmp, DATA))
         kelli = next(e for e in saved['episodes'] if e['podbean_url'] == KELLI)
-        art = f'https://i.ytimg.com/vi/{SHORT}/maxresdefault.jpg'
+        art = image(SHORT)
         kelli.update(youtube_url=f'https://www.youtube.com/watch?v={SHORT}', thumbnail_url=art, artwork_url=art)
         Path(tmp, DATA).write_text(json.dumps(saved), encoding='utf-8')
         os.chdir(tmp)
@@ -83,7 +94,7 @@ def publish():
 class KelliFullEpisode(unittest.TestCase):
     def assert_full_episode(self, root):
         watch = f'https://www.youtube.com/watch?v={FULL}'
-        art = f'https://i.ytimg.com/vi/{FULL}/maxresdefault.jpg'
+        art = image(FULL, 'hqdefault' if saved_small(FULL) else 'maxresdefault')
         self.assertEqual(videos(root)[KELLI], (watch, art, art))
 
         page = Path(root, KELLI_PATH, 'index.html').read_text(encoding='utf-8')
