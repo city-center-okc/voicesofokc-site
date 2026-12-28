@@ -28,6 +28,12 @@ These are isolated logic tests, not a real-browser or live-deployment test.
 `assets/data/episodes.json` and runs all of `player.js` with a made-up latest
 episode. If an episode is retitled, it fails until its homepage card is updated.
 
+`test_kelli_full_episode.py` keeps Kelli Masters' episode on her full video. The
+update script matches videos by title and then keeps the match, so a Short that
+shared her episode's title stuck. An entry in `assets/data/episode-map.json` always
+wins: add one there when an episode gets the wrong video. The test runs the real
+publisher offline, in a temporary folder, on a feed built from the current episodes.
+
 Python coverage includes entity decoding, script/style removal, JSON-LD round
 trips with Unicode and backslashes, embedded comment markers in old JSON-LD,
 ambiguous/missing/reversed markers, and two-run publication stability. Normal
